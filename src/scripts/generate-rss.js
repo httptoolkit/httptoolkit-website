@@ -1,5 +1,4 @@
 const { promises: fs } = require('fs');
-var minify = require('html-minifier').minify;
 
 const path = require('path');
 const RSS = require('rss');
@@ -15,6 +14,8 @@ function isMarkdown(str) {
 
 async function generate() {
   try {
+    const { minify } = await import('html-minifier');
+
     const feed = new RSS({
       title: 'HTTP Toolkit',
       site_url: 'https://httptoolkit.com/blog/',
@@ -38,7 +39,7 @@ async function generate() {
           .replace(/ src="\.\//g, ' src="https://httptoolkit.com/images/posts/')
           .replace(/ href="\//g, ' href="https://httptoolkit.com/');
 
-        const finalHtml = minify(html, {
+        const finalHtml = await minify(html, {
           collapseWhitespace: true,
           conservativeCollapse: true,
           collapseInlineTagWhitespace: true,
@@ -66,6 +67,7 @@ async function generate() {
     await fs.writeFile(filePath, feed.xml({ indent: true }));
   } catch (error) {
     console.error('Error trying to generating the rss feed:', error);
+    process.exitCode = 1;
   }
 }
 
